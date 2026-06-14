@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Félix Ambient — Climatização Inteligente</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --mata: #1B3A2D;
+    --oceano: #1B5159;
+    --agua: #4A8A7E;
+    --areia: #C4A882;
+    --pedra: #D9CFC0;
+    --brisa: #F0EDE6;
+    --ouro: #B8933F;
+    --texto: #1A1A1A;
+    --off: #F7F4EF;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    color: var(--texto);
+    background: var(--off);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.4rem 4rem;
+    transition: background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    background: rgba(27, 58, 45, 0.96);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    color: #fff;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--ouro); }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ouro); }
+  .nav-phone {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--ouro);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: opacity 0.2s;
+  }
+  .nav-phone:hover { opacity: 0.75; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    background: var(--mata);
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(27,58,45,0.55) 60%, rgba(27,58,45,0.9) 100%);
+    z-index: 1;
+  }
+  .hero-img {
+    position: absolute;
+    inset: 0;
+    background-image: url('https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=1800&q=80');
+    background-size: cover;
+    background-position: center 40%;
+    z-index: 0;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 2rem;
+  }
+  .hero-wave {
+    display: block;
+    margin: 0 auto 1.5rem;
+  }
+  .hero-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: #fff;
+    line-height: 0.9;
+    margin-bottom: 0.4rem;
+  }
+  .hero-subtitle {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--ouro);
+    margin-bottom: 1.8rem;
+  }
+  .hero-tagline {
+    font-family: 'Jost', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 1rem;
+  }
+  .hero-locations {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+  }
+  .hero-locations span { color: var(--ouro); margin: 0 0.7rem; }
+  .hero-scroll {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    animation: scrollBounce 2s ease-in-out infinite;
+  }
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--ouro), transparent);
+  }
+  @keyframes scrollBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 7rem 4rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .eyebrow {
+    font-size: 0.6rem;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ouro);
+    margin-bottom: 1.2rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--mata);
+  }
+  .divider {
+    width: 48px;
+    height: 1px;
+    background: var(--ouro);
+    margin: 1.5rem 0;
+  }
+
+  /* ── CONCEITO ── */
+  .conceito { background: var(--mata); padding: 7rem 4rem; }
+  .conceito-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+  }
+  .conceito-text .eyebrow { color: var(--ouro); }
+  .conceito-text .section-title { color: var(--brisa); }
+  .conceito-text .divider { background: var(--agua); }
+  .conceito-body {
+    color: rgba(240,237,230,0.65);
+    font-size: 0.95rem;
+    line-height: 1.9;
+    font-weight: 300;
+  }
+  .conceito-body p + p { margin-top: 1.2rem; }
+  .conceito-slogan {
+    padding: 3rem;
+    border: 1px solid rgba(184,147,63,0.25);
+    border-left: 3px solid var(--ouro);
+  }
+  .slogan-eyebrow {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ouro);
+    margin-bottom: 1.5rem;
+  }
+  .slogan-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 300;
+    font-style: italic;
+    color: var(--brisa);
+    line-height: 1.3;
+  }
+
+  /* ── SERVIÇOS ── */
+  .servicos { background: var(--off); }
+  .servicos-header {
+    max-width: 1100px;
+    margin: 0 auto 4rem;
+  }
+  .servicos-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .servico-card {
+    background: var(--brisa);
+    padding: 2.5rem 2rem;
+    transition: background 0.3s, transform 0.3s;
+    cursor: default;
+  }
+  .servico-card:hover {
+    background: var(--mata);
+    transform: translateY(-4px);
+  }
+  .servico-card:hover .servico-title,
+  .servico-card:hover .servico-desc,
+  .servico-card:hover .servico-num { color: rgba(240,237,230,0.7); }
+  .servico-card:hover .servico-title { color: var(--brisa); }
+  .servico-num {
+    font-size: 0.55rem;
+    letter-spacing: 0.25em;
+    color: var(--ouro);
+    margin-bottom: 1.5rem;
+    font-weight: 400;
+  }
+  .servico-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--mata);
+    margin-bottom: 0.8rem;
+    transition: color 0.3s;
+  }
+  .servico-desc {
+    font-size: 0.85rem;
+    line-height: 1.75;
+    color: #555;
+    transition: color 0.3s;
+    font-weight: 300;
+  }
+
+  /* ── SENSAÇÕES ── */
+  .sensacoes { background: var(--pedra); padding: 5rem 4rem; }
+  .sensacoes-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 5rem;
+  }
+  .sensacoes-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--mata);
+    opacity: 0.5;
+    white-space: nowrap;
+    writing-mode: vertical-lr;
+    transform: rotate(180deg);
+  }
+  .sensacoes-list {
+    display: flex;
+    gap: 3rem;
+    flex-wrap: wrap;
+  }
+  .sensacao-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .sensacao-icon {
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(27,58,45,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--mata);
+  }
+  .sensacao-nome {
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mata);
+    opacity: 0.6;
+    font-weight: 400;
+  }
+
+  /* ── PALETA / IDENTIDADE ── */
+  .identidade { background: var(--off); }
+  .paleta-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: start;
+  }
+  .cores-row { display: flex; gap: 0.5rem; margin-top: 2rem; }
+  .cor-swatch {
+    flex: 1;
+    height: 80px;
+    position: relative;
+  }
+  .cor-nome {
+    font-size: 0.5rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #888;
+    margin-top: 0.5rem;
+    text-align: center;
+    display: block;
+  }
+  .palavras-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 2rem;
+  }
+  .palavra {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-weight: 400;
+    padding: 0.5rem 1rem;
+    border: 1px solid rgba(27,58,45,0.2);
+    color: var(--mata);
+  }
+
+  /* ── CONTATO ── */
+  .contato { background: var(--mata); }
+  .contato-inner {
+    max-width: 700px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .contato .eyebrow { color: var(--ouro); }
+  .contato .section-title { color: var(--brisa); margin-bottom: 1rem; }
+  .contato .divider { margin: 1.5rem auto; }
+  .contato-desc {
+    color: rgba(240,237,230,0.55);
+    font-size: 0.9rem;
+    line-height: 1.8;
+    margin-bottom: 3rem;
+    font-weight: 300;
+  }
+  .contato-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    text-align: left;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-input {
+    background: rgba(240,237,230,0.06);
+    border: 1px solid rgba(240,237,230,0.15);
+    color: var(--brisa);
+    padding: 1rem 1.2rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 300;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input::placeholder { color: rgba(240,237,230,0.3); }
+  .form-input:focus { border-color: var(--ouro); }
+  textarea.form-input { resize: vertical; min-height: 120px; }
+  .btn-enviar {
+    align-self: flex-start;
+    background: transparent;
+    border: 1px solid var(--ouro);
+    color: var(--ouro);
+    padding: 1rem 2.5rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s;
+  }
+  .btn-enviar:hover { background: var(--ouro); color: var(--mata); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: #111;
+    padding: 2.5rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+  }
+  .footer-logo span { color: var(--ouro); }
+  .footer-copy {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.2);
+    text-transform: uppercase;
+  }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.25);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--ouro); }
+
+  /* ── WHATSAPP FLUTUANTE ── */
+  .wpp-float {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: #25D366;
+    color: #fff;
+    text-decoration: none;
+    padding: 0.75rem 1.2rem 0.75rem 0.9rem;
+    border-radius: 50px;
+    box-shadow: 0 4px 20px rgba(37,211,102,0.35);
+    font-family: 'Jost', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .wpp-float:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(37,211,102,0.45);
+  }
+  .wpp-label { white-space: nowrap; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 5rem 1.5rem; }
+    .conceito { padding: 5rem 1.5rem; }
+    .conceito-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .servicos-grid { grid-template-columns: 1fr; }
+    .sensacoes { padding: 4rem 1.5rem; }
+    .sensacoes-inner { flex-direction: column; gap: 2rem; }
+    .sensacoes-label { writing-mode: horizontal-tb; transform: none; }
+    .paleta-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .form-row { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a class="nav-logo" href="#">Félix <span>Ambient</span></a>
+  <ul class="nav-links">
+    <li><a href="#conceito">Conceito</a></li>
+    <li><a href="#servicos">Serviços</a></li>
+    <li><a href="#identidade">Identidade</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+  <a class="nav-phone" href="https://api.whatsapp.com/message/SYIXB4BZCKL7N1?autoload=1&app_absent=0" target="_blank">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    (24) 99263-7886
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-img"></div>
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <svg class="hero-wave" width="80" height="32" viewBox="0 0 80 32" fill="none">
+      <path d="M4 24 C16 24, 16 8, 28 8 C40 8, 40 24, 52 24 C64 24, 64 8, 76 8" stroke="#B8933F" stroke-width="1.5" fill="none"/>
+      <path d="M4 18 C16 18, 16 6, 28 6 C40 6, 40 18, 52 18 C64 18, 64 6, 76 6" stroke="#B8933F" stroke-width="0.8" fill="none" opacity="0.5"/>
+    </svg>
+    <p class="hero-subtitle">Ambient</p>
+    <h1 class="hero-title">FÉLIX</h1>
+    <p class="hero-tagline">Climatização Inteligente para uma Vida em Harmonia</p>
+    <p class="hero-locations">Angra dos Reis <span>·</span> Ilha Grande <span>·</span> Costa Verde</p>
+  </div>
+  <a class="hero-scroll" href="https://api.whatsapp.com/message/SYIXB4BZCKL7N1?autoload=1&app_absent=0" target="_blank" style="text-decoration:none;">
+    <div class="scroll-line"></div>
+    <span>Descobrir</span>
+  </a>
+</section>
+
+<!-- BOTÃO FLUTUANTE WHATSAPP -->
+<a class="wpp-float" href="https://wa.me/5524992637886?text=Olá!%20Vim%20pelo%20site%20e%20gostaria%20de%20agendar%20uma%20higienização%20com%20a%20Félix%20Ambient." target="_blank" aria-label="Falar pelo WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+    <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.116 1.523 5.845L.057 23.617a.75.75 0 00.921.921l5.772-1.466A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.907 0-3.694-.498-5.24-1.37l-.376-.214-3.899.99.99-3.899-.214-.376A9.955 9.955 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
+  </svg>
+  <span class="wpp-label">Falar agora</span>
+</a>
+
+<!-- CONCEITO -->
+<section class="conceito" id="conceito">
+  <div class="conceito-grid">
+    <div class="conceito-text">
+      <p class="eyebrow">Conceito da marca</p>
+      <h2 class="section-title">Mais do que climatizar.<br>Criar atmosferas.</h2>
+      <div class="divider"></div>
+      <div class="conceito-body">
+        <p>Félix Ambient nasce da conexão profunda entre natureza, bem-estar e conforto invisível. Inspirada na energia da Baía da Ilha Grande, na sabedoria da Mata Atlântica e na cultura caiçara, a marca traduz o climatizar como um ato de cuidado.</p>
+        <p>Não é sobre máquinas. É sobre criar atmosferas. É sobre silêncio, frescor e equilíbrio. É sobre sentir-se bem, sem perceber o que faz isso acontecer.</p>
+      </div>
+    </div>
+    <div class="conceito-slogan">
+      <p class="slogan-eyebrow">Slogan</p>
+      <p class="slogan-text">O conforto que a natureza inspirou.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVIÇOS -->
+<section class="servicos" id="servicos">
+  <div class="servicos-header">
+    <p class="eyebrow">O que fazemos</p>
+    <h2 class="section-title">Soluções em climatização</h2>
+    <div class="divider"></div>
+  </div>
+  <div class="servicos-grid">
+    <div class="servico-card">
+      <p class="servico-num">01</p>
+      <h3 class="servico-title">Higienização de Ar-Condicionado</h3>
+      <p class="servico-desc">Limpeza completa e higienização profunda do sistema de climatização, eliminando fungos, bactérias e impurezas para um ar puro e saudável.</p>
+    </div>
+    <div class="servico-card">
+      <p class="servico-num">02</p>
+      <h3 class="servico-title">Manutenção Preventiva</h3>
+      <p class="servico-desc">Cuidado contínuo para garantir o desempenho máximo do seu equipamento, prevenindo falhas e prolongando a vida útil do sistema.</p>
+    </div>
+    <div class="servico-card">
+      <p class="servico-num">03</p>
+      <h3 class="servico-title">Instalação & Projeto</h3>
+      <p class="servico-desc">Instalação técnica e consultoria especializada para residências e estabelecimentos, com foco em eficiência energética e conforto sensorial.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SENSAÇÕES -->
+<section class="sensacoes">
+  <div class="sensacoes-inner">
+    <span class="sensacoes-label">Sensações que transmitimos</span>
+    <div class="sensacoes-list">
+      <div class="sensacao-item">
+        <div class="sensacao-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M3 12c3-4 6-4 9 0s6 4 9 0"/><path d="M3 17c3-4 6-4 9 0s6 4 9 0"/>
+          </svg>
+        </div>
+        <span class="sensacao-nome">Frescor</span>
+      </div>
+      <div class="sensacao-item">
+        <div class="sensacao-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/>
+          </svg>
+        </div>
+        <span class="sensacao-nome">Silêncio</span>
+      </div>
+      <div class="sensacao-item">
+        <div class="sensacao-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M12 2C8 7 5 10 5 14a7 7 0 0014 0c0-4-3-7-7-12z"/>
+          </svg>
+        </div>
+        <span class="sensacao-nome">Natureza</span>
+      </div>
+      <div class="sensacao-item">
+        <div class="sensacao-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="4"/>
+          </svg>
+        </div>
+        <span class="sensacao-nome">Equilíbrio</span>
+      </div>
+      <div class="sensacao-item">
+        <div class="sensacao-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+          </svg>
+        </div>
+        <span class="sensacao-nome">Cuidado</span>
+      </div>
+      <div class="sensacao-item">
+        <div class="sensacao-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+          </svg>
+        </div>
+        <span class="sensacao-nome">Bem-estar</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IDENTIDADE -->
+<section class="identidade" id="identidade">
+  <div class="paleta-grid">
+    <div>
+      <p class="eyebrow">Paleta de cores</p>
+      <h2 class="section-title">Uma identidade<br>da natureza</h2>
+      <div class="divider"></div>
+      <div class="cores-row">
+        <div>
+          <div class="cor-swatch" style="background:#1B3A2D;"></div>
+          <span class="cor-nome">Mata<br>Atlântica</span>
+        </div>
+        <div>
+          <div class="cor-swatch" style="background:#1B5159;"></div>
+          <span class="cor-nome">Oceano<br>Profundo</span>
+        </div>
+        <div>
+          <div class="cor-swatch" style="background:#4A8A7E;"></div>
+          <span class="cor-nome">Água<br>Esmeralda</span>
+        </div>
+        <div>
+          <div class="cor-swatch" style="background:#C4A882;"></div>
+          <span class="cor-nome">Areia<br>Natural</span>
+        </div>
+        <div>
+          <div class="cor-swatch" style="background:#D9CFC0;"></div>
+          <span class="cor-nome">Pedra<br>Lisa</span>
+        </div>
+        <div>
+          <div class="cor-swatch" style="background:#F0EDE6;"></div>
+          <span class="cor-nome">Brisa<br>do Mar</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <p class="eyebrow">Palavras-chave</p>
+      <h2 class="section-title">Identidade<br>da marca</h2>
+      <div class="divider"></div>
+      <div class="palavras-list">
+        <span class="palavra">Natural</span>
+        <span class="palavra">Sofisticada</span>
+        <span class="palavra">Sensorial</span>
+        <span class="palavra">Atemporal</span>
+        <span class="palavra">Humana</span>
+        <span class="palavra">Artesanal</span>
+        <span class="palavra">Tropical</span>
+        <span class="palavra">Invisível</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section class="contato" id="contato">
+  <div class="contato-inner">
+    <p class="eyebrow">Fale conosco</p>
+    <h2 class="section-title">Pronto para respirar melhor?</h2>
+    <div class="divider"></div>
+    <p class="contato-desc">Atendemos residências e estabelecimentos em Angra dos Reis, Ilha Grande e toda a Costa Verde. Entre em contato e agende uma visita.</p>
+    <form class="contato-form" onsubmit="return false;">
+      <div class="form-row">
+        <input class="form-input" type="text" placeholder="Seu nome">
+        <input class="form-input" type="tel" placeholder="WhatsApp">
+      </div>
+      <input class="form-input" type="email" placeholder="E-mail (opcional)">
+      <input class="form-input" type="text" placeholder="Localidade — Angra, Ilha Grande, outro…">
+      <textarea class="form-input" placeholder="Mensagem — quantos aparelhos, tipo de serviço…"></textarea>
+      <button class="btn-enviar" type="button"
+        onclick="window.open('https://wa.me/5524992637886?text=Olá!%20Gostaria%20de%20agendar%20uma%20higienização%20com%20a%20Félix%20Ambient.','_blank')">
+        Enviar via WhatsApp
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">Félix <span>Ambient</span></span>
+  <span class="footer-copy">© 2025 Félix Ambient · Angra dos Reis</span>
+  <div class="footer-links">
+    <a href="#conceito">Conceito</a>
+    <a href="#servicos">Serviços</a>
+    <a href="#contato">Contato</a>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+</script>
+</body>
+</html>
